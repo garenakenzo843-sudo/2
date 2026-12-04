@@ -23,4 +23,5 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
     implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 }
