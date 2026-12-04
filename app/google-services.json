@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "46684973568",
+    "project_id": "kenkenfps",
+    "storage_bucket": "kenkenfps.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:46684973568:android:fec8085311b972fbd9c6e5",
+        "android_client_info": {
+          "package_name": "com.kenken.kenfps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD82x2zTHUjoDu3krmRqh3CUgLvua4uj8I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
