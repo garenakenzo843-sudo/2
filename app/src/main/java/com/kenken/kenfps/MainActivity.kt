@@ -56,6 +56,16 @@ class MainActivity : Activity() {
             setPadding(0, dp(2), 0, dp(4))
         })
 
+        val actions = UiTheme.cardLayout(this)
+        actions.addView(UiTheme.button(this, t, "✏️ แก้ไขข้อความ", primary = true) {
+            startActivity(Intent(this, UserPointsActivity::class.java))
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        actions.addView(UiTheme.button(this, t, "🕑 ประวัติการแก้ไข") {
+            startActivity(Intent(this, HistoryActivity::class.java))
+        })
+        col.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        cards.add(actions)
+
         val account = UiTheme.cardLayout(this)
         account.addView(UiTheme.button(this, t, "ออกจากระบบ") {
             Session.logout(this)
