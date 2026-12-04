@@ -2,7 +2,7 @@ package com.kenken.kenfps
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.res.ColorDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
