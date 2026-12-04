@@ -88,3 +88,35 @@ object AuthRepo {
             .update("online", online, "lastSeen", System.currentTimeMillis())
     }
 }
+
+/** เพิ่มเติม: แก้ไขโปรไฟล์ (ชื่อที่แสดง + รูป) และดึงรายชื่อผู้ใช้ทั้งหมดสำหรับแอดมิน */
+fun AuthRepo.updateProfile(username: String, displayName: String, photoBase64: String?, onResult: (Boolean, String?) -> Unit) {
+    val id = username.lowercase()
+    val data = hashMapOf<String, Any>("displayName" to displayName)
+    if (photoBase64 != null) data["photoBase64"] = photoBase64
+    FirebaseFirestore.getInstance().collection("users").document(id)
+        .update(data)
+        .addOnSuccessListener { onResult(true, null) }
+        .addOnFailureListener { onResult(false, it.message) }
+}
+
+data class UserInfo(val username: String, val displayName: String, val photoBase64: String?,
+                     val online: Boolean, val lastSeen: Long)
+
+/** รายชื่อผู้ใช้ทั้งหมดแบบเรียลไทม์ (สำหรับแอดมินเท่านั้น) คืนค่า ListenerRegistration ไว้ยกเลิกตอนปิดหน้า */
+fun AuthRepo.listenUsers(onChange: (List<UserInfo>) -> Unit): com.google.firebase.firestore.ListenerRegistration =
+    FirebaseFirestore.getInstance().collection("users")
+        .addSnapshotListener { snap, _ ->
+            if (snap == null) return@addSnapshotListener
+            val list = snap.documents.mapNotNull { d ->
+                val name = d.getString("username") ?: d.id
+                UserInfo(
+                    username = name,
+                    displayName = d.getString("displayName") ?: name,
+                    photoBase64 = d.getString("photoBase64"),
+                    online = d.getBoolean("online") ?: false,
+                    lastSeen = d.getLong("lastSeen") ?: 0L
+                )
+            }
+            onChange(list)
+        }
