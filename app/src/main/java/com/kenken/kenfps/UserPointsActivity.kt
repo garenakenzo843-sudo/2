@@ -89,11 +89,11 @@ class UserPointsActivity : Activity() {
 
     private fun updateStatus(fromCache: Boolean) {
         val ts = RemotePointsRepo.lastFetchedAt(this)
-        val when = if (ts == 0L) "ยังไม่เคยดึงข้อมูล" else {
+        val whenText = if (ts == 0L) "ยังไม่เคยดึงข้อมูล" else {
             val mins = (System.currentTimeMillis() - ts) / 60000
             if (mins < 1) "อัปเดตล่าสุด: เมื่อสักครู่" else "อัปเดตล่าสุด: $mins นาทีที่แล้ว"
         }
-        statusView?.text = "$when • ${points.size} จุดแก้ไข" + (if (fromCache) " (ใช้ข้อมูลที่เคยดึงไว้)" else "")
+        statusView?.text = "$whenText • ${points.size} จุดแก้ไข" + (if (fromCache) " (ใช้ข้อมูลที่เคยดึงไว้)" else "")
     }
 
     private fun load() {
