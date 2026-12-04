@@ -32,5 +32,7 @@
         <activity android:name=".AdminSetupActivity" android:exported="false" />
         <activity android:name=".AdminHomeActivity" android:exported="false" />
         <activity android:name=".FileLinesActivity" android:exported="false" />
+        <activity android:name=".UserPointsActivity" android:exported="false" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
     </application>
 </manifest>
