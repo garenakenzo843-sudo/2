@@ -34,5 +34,7 @@
         <activity android:name=".FileLinesActivity" android:exported="false" />
         <activity android:name=".UserPointsActivity" android:exported="false" />
         <activity android:name=".HistoryActivity" android:exported="false" />
+        <activity android:name=".ProfileActivity" android:exported="false" />
+        <activity android:name=".AdminUsersActivity" android:exported="false" />
     </application>
 </manifest>
