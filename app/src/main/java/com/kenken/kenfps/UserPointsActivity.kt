@@ -2,6 +2,7 @@ package com.kenken.kenfps
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -98,11 +99,13 @@ class UserPointsActivity : Activity() {
 
     private fun load() {
         points = RemotePointsRepo.cached(this)
+        PointsCache.lastLoaded = points
         updateStatus(true)
         adapter.reload()
         RemotePointsRepo.refresh(this) { ok, pts ->
             runOnUiThread {
                 points = pts
+                PointsCache.lastLoaded = points
                 updateStatus(!ok)
                 adapter.reload()
                 if (!ok) Toast.makeText(this, "ดึงข้อมูลใหม่ไม่สำเร็จ ใช้ข้อมูลเดิมที่มีอยู่", Toast.LENGTH_SHORT).show()
@@ -117,17 +120,14 @@ class UserPointsActivity : Activity() {
             Toast.makeText(this, "ยังไม่มีข้อความที่แก้ไข", Toast.LENGTH_SHORT).show(); return
         }
         val files = changed.map { it.file }.distinct()
-        val values = changed.associate { it.id to (drafts[it.id] ?: "") }
         AlertDialog.Builder(this)
             .setTitle("สรุปก่อนเสร็จสิ้น")
             .setMessage("มีการแก้ไข ${changed.size} จุด ในไฟล์: ${files.joinToString(", ")}\n\n" +
-                "หมายเหตุ: ระบบเข้ารหัสไฟล์จริงยังไม่เปิดใช้งานในเวอร์ชันนี้ (จะมาในอัปเดตถัดไป) " +
-                "ตอนนี้ระบบจะบันทึกรายการนี้ไว้ในประวัติให้ก่อน")
-            .setPositiveButton("ยืนยัน บันทึกลงประวัติ") { _, _ ->
-                HistoryStore.add(this, files, values)
-                DraftStore.clear(this, changed.map { it.id })
-                adapter.reload()
-                Toast.makeText(this, "บันทึกลงประวัติแล้ว ดูได้ที่หน้าประวัติ", Toast.LENGTH_LONG).show()
+                "ขั้นต่อไปจะให้เลือกไฟล์ที่ถอดรหัสแล้วของแต่ละไฟล์ข้างต้นจากเครื่อง เพื่อเข้ารหัสกลับ")
+            .setPositiveButton("ดำเนินการต่อ") { _, _ ->
+                val intent = Intent(this, FinishFlowActivity::class.java)
+                intent.putStringArrayListExtra("pointIds", ArrayList(changed.map { it.id }))
+                startActivity(intent)
             }
             .setNegativeButton("ยกเลิก", null)
             .show()
