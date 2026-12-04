@@ -104,6 +104,10 @@ class AdminHomeActivity : Activity() {
         syncCard.addView(UiTheme.button(this, t, "⬆️ อัปโหลดขึ้น GitHub", primary = true) { push() })
         col.addView(syncCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
+        col.addView(UiTheme.button(this, t, "👥 ผู้ใช้ทั้งหมด") {
+            startActivity(Intent(this, AdminUsersActivity::class.java))
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+
         col.addView(UiTheme.button(this, t, "ออกจากโหมดแอดมิน") {
             SecureStore.clearToken(this); finish()
         })
