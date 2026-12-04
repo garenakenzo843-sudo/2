@@ -62,6 +62,9 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         actions.addView(UiTheme.button(this, t, "🕑 ประวัติการแก้ไข") {
             startActivity(Intent(this, HistoryActivity::class.java))
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        actions.addView(UiTheme.button(this, t, "👤 โปรไฟล์ของฉัน") {
+            startActivity(Intent(this, ProfileActivity::class.java))
         })
         col.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         cards.add(actions)
