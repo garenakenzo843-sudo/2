@@ -1,0 +1,76 @@
+package com.kenken.kenfps
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+class MainActivity : Activity() {
+    private lateinit var t: UiTheme.T
+    private fun dp(v: Int) = UiTheme.dp(this, v)
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        t = UiTheme.cur(this)
+
+        val frame = FrameLayout(this)
+        frame.addView(UiTheme.bgView(this, t), FrameLayout.LayoutParams(-1, -1))
+        frame.addView(View(this).apply { setBackgroundColor(Color.parseColor("#22FFFFFF")) },
+            FrameLayout.LayoutParams(-1, -1))
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(44), dp(16), dp(32))
+        }
+        val cards = ArrayList<View>()
+
+        col.addView(TextView(this).apply {
+            text = "✦ KENFPS"; textSize = 28f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
+        })
+        col.addView(TextView(this).apply {
+            text = "เข้าสู่ระบบในชื่อ: ${Session.username(this@MainActivity)}"
+            textSize = 13f; setTextColor(Color.WHITE); setShadowLayer(6f, 0f, 1f, t.accentDark)
+            setPadding(0, dp(2), 0, dp(4))
+        })
+
+        val account = UiTheme.cardLayout(this)
+        account.addView(UiTheme.button(this, t, "ออกจากระบบ") {
+            Session.logout(this)
+            startActivity(Intent(this, PrivilegeCheckActivity::class.java))
+            finish()
+        })
+        col.addView(account, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+        cards.add(account)
+
+        frame.addView(ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            addView(col)
+        }, FrameLayout.LayoutParams(-1, -1))
+        setContentView(frame)
+
+        cards.forEachIndexed { i, v ->
+            v.alpha = 0f
+            v.translationY = dp(28).toFloat()
+            v.animate().alpha(1f).translationY(0f).setDuration(420)
+                .setStartDelay(70L * i + 80).setInterpolator(DecelerateInterpolator(1.7f)).start()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AuthRepo.setOnline(Session.username(this), true)
+    }
+
+    override fun onPause() {
+        AuthRepo.setOnline(Session.username(this), false)
+        super.onPause()
+    }
+}
