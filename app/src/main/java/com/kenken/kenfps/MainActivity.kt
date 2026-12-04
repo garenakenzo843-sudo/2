@@ -10,6 +10,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Toast
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -31,9 +32,23 @@ class MainActivity : Activity() {
         }
         val cards = ArrayList<View>()
 
+        var tapCount = 0
+        var lastTap = 0L
         col.addView(TextView(this).apply {
             text = "✦ KENFPS"; textSize = 28f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
+            setOnClickListener {
+                val now = System.currentTimeMillis()
+                if (now - lastTap > 1500) tapCount = 0
+                lastTap = now
+                tapCount++
+                if (tapCount in 5..6) Toast.makeText(this@MainActivity, "อีก ${7 - tapCount} ครั้งเพื่อเข้าสู่โหมดแอดมิน", Toast.LENGTH_SHORT).show()
+                if (tapCount >= 7) {
+                    tapCount = 0
+                    val target = if (SecureStore.hasToken(this@MainActivity)) AdminHomeActivity::class.java else AdminSetupActivity::class.java
+                    startActivity(Intent(this@MainActivity, target))
+                }
+            }
         })
         col.addView(TextView(this).apply {
             text = "เข้าสู่ระบบในชื่อ: ${Session.username(this@MainActivity)}"
