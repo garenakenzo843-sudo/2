@@ -1,5 +1,6 @@
 package com.kenken.kenfps
 
+import android.content.Intent
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.Typeface
@@ -56,8 +57,11 @@ class HistoryActivity : Activity() {
                 textSize = 13.5f; setTextColor(UiTheme.text); typeface = Typeface.DEFAULT_BOLD
                 setPadding(0, dp(2), 0, dp(10))
             })
-            card.addView(UiTheme.button(this, t, "บันทึกไฟล์ (ยังไม่เปิดใช้งาน)") {
-                Toast.makeText(this, "ระบบเข้ารหัสไฟล์จริงยังไม่เปิดใช้งานในเวอร์ชันนี้", Toast.LENGTH_LONG).show()
+            card.addView(UiTheme.button(this, t, "💾 บันทึกไฟล์", primary = true) {
+                val i = Intent(this, FinishFlowActivity::class.java)
+                i.putExtra("fromHistory", true)
+                i.putExtra("entryId", h.id)
+                startActivity(i)
             })
             col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
