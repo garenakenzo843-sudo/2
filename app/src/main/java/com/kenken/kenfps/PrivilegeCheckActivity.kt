@@ -13,6 +13,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.content.pm.PackageManager
+import rikka.shizuku.Shizuku
 
 /** ด่านแรกของแอป: เลือก Root หรือ Shizuku ต้องเชื่อมต่อสำเร็จก่อนถึงจะไปต่อได้ */
 class PrivilegeCheckActivity : Activity() {
@@ -20,12 +22,19 @@ class PrivilegeCheckActivity : Activity() {
     private fun dp(v: Int) = UiTheme.dp(this, v)
     private var statusView: TextView? = null
     private var nextBtn: TextView? = null
+    private var shizukuBtns: LinearLayout? = null
     private var lastReady = false
+    private val permListener = Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { refresh() } }
+    private val binderListener = Shizuku.OnBinderReceivedListener { runOnUiThread { refresh() } }
+    private val deadListener = Shizuku.OnBinderDeadListener { runOnUiThread { refresh() } }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Privileged.init(this)
         t = UiTheme.cur(this)
+        Shizuku.addRequestPermissionResultListener(permListener)
+        Shizuku.addBinderReceivedListenerSticky(binderListener)
+        Shizuku.addBinderDeadListener(deadListener)
 
         if (Session.isLoggedIn(this)) {
             startActivity(Intent(this, MainActivity::class.java)); finish(); return
@@ -41,7 +50,7 @@ class PrivilegeCheckActivity : Activity() {
             setPadding(dp(20), dp(60), dp(20), dp(32))
         }
         col.addView(TextView(this).apply {
-            text = "✦ Flag Overlay"; textSize = 26f; typeface = Typeface.DEFAULT_BOLD
+            text = "✦ KENFPS"; textSize = 26f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
         })
         col.addView(TextView(this).apply {
@@ -66,7 +75,7 @@ class PrivilegeCheckActivity : Activity() {
             val chip = TextView(this).apply {
                 text = labels[i]; textSize = 15f; typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER; setPadding(dp(4), dp(14), dp(4), dp(14))
-                setOnClickListener { Privileged.setMode(this@PrivilegeCheckActivity, i); styleChips(); refresh() }
+                setOnClickListener { Privileged.setMode(this@PrivilegeCheckActivity, i); styleChips(); updateShizukuRowVisibility(); refresh() }
             }
             UiTheme.pressable(chip)
             chips.add(chip)
@@ -82,21 +91,41 @@ class PrivilegeCheckActivity : Activity() {
         card.addView(sv)
         card.addView(UiTheme.button(this, t, "เช็คสถานะ") { refresh() },
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        val shRow = LinearLayout(this)
+        shRow.addView(UiTheme.button(this, t, "ขอสิทธิ์ Shizuku") {
+            try {
+                if (!Shizuku.pingBinder()) Toast.makeText(this, "Shizuku ยังไม่ทำงาน เปิดแอป Shizuku แล้วกด Start ก่อน", Toast.LENGTH_LONG).show()
+                else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { Toast.makeText(this, "ให้สิทธิ์แล้ว", Toast.LENGTH_SHORT).show(); refresh() }
+                else Shizuku.requestPermission(1001)
+            } catch (e: Exception) { Toast.makeText(this, "ขอสิทธิ์ไม่สำเร็จ", Toast.LENGTH_SHORT).show() }
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        shRow.addView(UiTheme.button(this, t, "เปิดแอป Shizuku") {
+            val i = packageManager.getLaunchIntentForPackage(Privileged.SHIZUKU_PKG)
+            if (i != null) startActivity(i) else Toast.makeText(this, "ยังไม่ได้ติดตั้ง Shizuku", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(8) })
+        shizukuBtns = shRow
+        card.addView(shRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+
         val next = UiTheme.button(this, t, "ถัดไป →", primary = true) { goNext() }
         next.alpha = 0.5f
         nextBtn = next
         card.addView(next)
         card.addView(TextView(this).apply {
-            text = "Shizuku: เปิดแอป Shizuku แล้วกด Start ก่อน จากนั้นกลับมาเช็คสถานะที่นี่"
+            text = "Shizuku: เปิดแอป Shizuku แล้วกด Start ก่อน แล้วกด \"ขอสิทธิ์ Shizuku\" ด้านบน"
             textSize = 11.5f; setTextColor(UiTheme.dim); setPadding(dp(4), dp(10), 0, 0)
         })
 
         col.addView(card)
         styleChips()
+        updateShizukuRowVisibility()
         frame.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(col) },
             FrameLayout.LayoutParams(-1, -1))
         setContentView(frame)
         refresh()
+    }
+
+    private fun updateShizukuRowVisibility() {
+        shizukuBtns?.visibility = if (Privileged.mode(this) == Privileged.SHIZUKU) View.VISIBLE else View.GONE
     }
 
     private fun goNext() {
@@ -123,5 +152,12 @@ class PrivilegeCheckActivity : Activity() {
                 nextBtn?.alpha = if (ready) 1f else 0.5f
             }
         }.start()
+    }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permListener)
+        Shizuku.removeBinderReceivedListener(binderListener)
+        Shizuku.removeBinderDeadListener(deadListener)
+        super.onDestroy()
     }
 }
