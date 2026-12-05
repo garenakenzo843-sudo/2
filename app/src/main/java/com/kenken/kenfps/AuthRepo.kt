@@ -120,3 +120,13 @@ fun AuthRepo.listenUsers(onChange: (List<UserInfo>) -> Unit): com.google.firebas
             }
             onChange(list)
         }
+
+/** ดึงข้อมูลโปรไฟล์ของผู้ใช้คนปัจจุบัน (ชื่อที่แสดง + รูป) สำหรับหน้าโปรไฟล์ของตัวเอง */
+fun AuthRepo.getMyProfile(username: String, onResult: (displayName: String, photoBase64: String?) -> Unit) {
+    if (username.isEmpty()) { onResult("", null); return }
+    FirebaseFirestore.getInstance().collection("users").document(username.lowercase()).get()
+        .addOnSuccessListener { doc ->
+            onResult(doc.getString("displayName") ?: username, doc.getString("photoBase64"))
+        }
+        .addOnFailureListener { onResult(username, null) }
+}
