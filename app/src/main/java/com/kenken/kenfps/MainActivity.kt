@@ -78,6 +78,14 @@ class MainActivity : Activity() {
         col.addView(account, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
         cards.add(account)
 
+        col.addView(TextView(this).apply {
+            text = "เครดิต"; textSize = 12f; setTextColor(Color.WHITE)
+            setShadowLayer(5f, 0f, 1f, t.accentDark)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(20), 0, 0)
+            setOnClickListener { startActivity(Intent(this@MainActivity, CreditsActivity::class.java)) }
+        })
+
         frame.addView(ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             addView(col)
