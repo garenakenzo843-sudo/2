@@ -34,14 +34,14 @@ object BottomNav {
             }
             setPadding(dp(4), dp(8), dp(4), dp(10))
         }
-        for (it in items) {
-            val on = it.tab == active
+        for (item in items) {
+            val on = item.tab == active
             val col = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setOnClickListener {
                     if (!on) {
-                        val i = Intent(activity, it.cls)
+                        val i = Intent(activity, item.cls)
                         i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                         activity.startActivity(i)
                         activity.finish()
@@ -49,14 +49,14 @@ object BottomNav {
                 }
             }
             UiTheme.pressable(col)
-            if (it.icon.isNotEmpty()) {
+            if (item.icon.isNotEmpty()) {
                 col.addView(TextView(activity).apply {
-                    text = it.icon; textSize = 20f; gravity = Gravity.CENTER
+                    text = item.icon; textSize = 20f; gravity = Gravity.CENTER
                     alpha = if (on) 1f else 0.55f
                 })
             }
             col.addView(TextView(activity).apply {
-                text = it.label; textSize = 10.5f; gravity = Gravity.CENTER
+                text = item.label; textSize = 10.5f; gravity = Gravity.CENTER
                 typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setTextColor(if (on) t.accentDark else UiTheme.dim)
             })
