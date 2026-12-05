@@ -6,7 +6,8 @@ import org.json.JSONObject
 import java.util.UUID
 
 /** จุดแก้ไข 1 จุด: ผูกกับไฟล์+รหัสบรรทัดเดิม พร้อมชื่อที่แอดมินตั้งให้คนทั่วไปอ่านง่าย */
-data class Point(val id: String, val file: String, val key: String, val label: String, val original: String)
+data class Point(val id: String, val file: String, val key: String, val label: String, val original: String,
+                  val category: String = "ทั่วไป")
 
 /** เก็บรายการจุดแก้ไขไว้ในเครื่องแอดมิน (แคชจาก GitHub) + สถานะว่ามีอะไรแก้ค้างยังไม่ sync ขึ้นไหม */
 object PointsStore {
@@ -16,7 +17,7 @@ object PointsStore {
         val arr = JSONArray()
         for (p in points) arr.put(JSONObject()
             .put("id", p.id).put("file", p.file).put("key", p.key)
-            .put("label", p.label).put("original", p.original))
+            .put("label", p.label).put("original", p.original).put("category", p.category))
         return JSONObject().put("points", arr).toString()
     }
 
@@ -25,7 +26,8 @@ object PointsStore {
         (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
             Point(o.getString("id"), o.getString("file"), o.getString("key"),
-                o.optString("label", ""), o.optString("original", ""))
+                o.optString("label", ""), o.optString("original", ""),
+                o.optString("category", "ทั่วไป").ifBlank { "ทั่วไป" })
         }
     } catch (e: Exception) { emptyList() }
 
