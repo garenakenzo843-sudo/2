@@ -57,33 +57,20 @@ class MainActivity : Activity() {
             setPadding(0, dp(2), 0, dp(4))
         })
 
-        val actions = UiTheme.cardLayout(this)
-        actions.addView(UiTheme.button(this, t, "✏️ แก้ไขข้อความ", primary = true) {
-            startActivity(Intent(this, UserPointsActivity::class.java))
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        actions.addView(UiTheme.button(this, t, "🕑 ประวัติการแก้ไข") {
-            startActivity(Intent(this, HistoryActivity::class.java))
-        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        actions.addView(UiTheme.button(this, t, "👤 โปรไฟล์ของฉัน") {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        })
-        col.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        cards.add(actions)
-
         val account = UiTheme.cardLayout(this)
         account.addView(UiTheme.button(this, t, "ออกจากระบบ") {
             Session.logout(this)
             startActivity(Intent(this, PrivilegeCheckActivity::class.java))
             finish()
         })
-        col.addView(account, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+        col.addView(account, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         cards.add(account)
 
         col.addView(TextView(this).apply {
             text = "เครดิต"; textSize = 12f; setTextColor(Color.WHITE)
             setShadowLayer(5f, 0f, 1f, t.accentDark)
             gravity = Gravity.CENTER
-            setPadding(0, dp(20), 0, 0)
+            setPadding(0, dp(20), 0, BottomNav.heightPx(this@MainActivity) + dp(16))
             setOnClickListener { startActivity(Intent(this@MainActivity, CreditsActivity::class.java)) }
         })
 
@@ -91,6 +78,7 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
             addView(col)
         }, FrameLayout.LayoutParams(-1, -1))
+        BottomNav.attach(this, frame, t, BottomNav.Tab.HOME)
         setContentView(frame)
 
         cards.forEachIndexed { i, v ->
