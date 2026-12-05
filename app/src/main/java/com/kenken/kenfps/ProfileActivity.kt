@@ -51,7 +51,7 @@ class ProfileActivity : Activity() {
             setPadding(dp(20), dp(60), dp(20), dp(32))
         }
         col.addView(TextView(this).apply {
-            text = "👤 โปรไฟล์ของฉัน"; textSize = 22f; typeface = Typeface.DEFAULT_BOLD
+            text = "โปรไฟล์ของฉัน"; textSize = 22f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
             setPadding(0, 0, 0, dp(16))
         })
@@ -97,8 +97,10 @@ class ProfileActivity : Activity() {
         })
         col.addView(card)
 
+        col.setPadding(col.paddingLeft, col.paddingTop, col.paddingRight, BottomNav.heightPx(this) + dp(16))
         frame.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(col) },
             FrameLayout.LayoutParams(-1, -1))
+        BottomNav.attach(this, frame, t, BottomNav.Tab.PROFILE)
         setContentView(frame)
     }
 }
