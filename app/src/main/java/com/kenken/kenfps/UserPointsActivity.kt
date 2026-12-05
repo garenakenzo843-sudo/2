@@ -22,8 +22,10 @@ class UserPointsActivity : Activity() {
     private fun dp(v: Int) = UiTheme.dp(this, v)
     private var points: List<Point> = emptyList()
     private var query = ""
+    private var selectedCategory = "ทั้งหมด"
     private lateinit var adapter: Adapter
     private var statusView: TextView? = null
+    private var categoryRow: LinearLayout? = null
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -39,7 +41,7 @@ class UserPointsActivity : Activity() {
             setPadding(dp(16), dp(44), dp(16), dp(16))
         }
         root.addView(TextView(this).apply {
-            text = "✏️ แก้ไขข้อความ"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
+            text = "แก้ไขข้อความ"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
         })
         val sv = TextView(this).apply {
@@ -51,7 +53,7 @@ class UserPointsActivity : Activity() {
 
         val topRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val search = EditText(this).apply {
-            hint = "🔍 ค้นหา"; textSize = 13f; setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
+            hint = "ค้นหา"; textSize = 13f; setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
             setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT
             background = UiTheme.box(this@UserPointsActivity, Color.parseColor("#F2FFFFFF"), 14, UiTheme.line, 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -70,6 +72,12 @@ class UserPointsActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(8) })
         root.addView(topRow, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
 
+        val catScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val catRow = LinearLayout(this)
+        categoryRow = catRow
+        catScroll.addView(catRow)
+        root.addView(catScroll, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+
         adapter = Adapter()
         val lv = ListView(this).apply {
             this.adapter = this@UserPointsActivity.adapter
@@ -80,10 +88,11 @@ class UserPointsActivity : Activity() {
         }
         root.addView(lv, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        root.addView(UiTheme.button(this, t, "✅ เสร็จสิ้น", primary = true) { finishPressed() },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        root.addView(UiTheme.button(this, t, "เสร็จสิ้น", primary = true) { finishPressed() },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = BottomNav.heightPx(this@UserPointsActivity) })
 
         frame.addView(root, FrameLayout.LayoutParams(-1, -1))
+        BottomNav.attach(this, frame, t, BottomNav.Tab.EDIT)
         setContentView(frame)
         load()
     }
@@ -101,15 +110,41 @@ class UserPointsActivity : Activity() {
         points = RemotePointsRepo.cached(this)
         PointsCache.lastLoaded = points
         updateStatus(true)
+        rebuildCategoryChips()
         adapter.reload()
         RemotePointsRepo.refresh(this) { ok, pts ->
             runOnUiThread {
                 points = pts
                 PointsCache.lastLoaded = points
                 updateStatus(!ok)
+                rebuildCategoryChips()
                 adapter.reload()
                 if (!ok) Toast.makeText(this, "ดึงข้อมูลใหม่ไม่สำเร็จ ใช้ข้อมูลเดิมที่มีอยู่", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun rebuildCategoryChips() {
+        val row = categoryRow ?: return
+        row.removeAllViews()
+        val cats = listOf("ทั้งหมด") + points.map { it.category }.distinct().sorted()
+        if (!cats.contains(selectedCategory)) selectedCategory = "ทั้งหมด"
+        for (cat in cats) {
+            val on = cat == selectedCategory
+            val chip = TextView(this).apply {
+                text = cat; textSize = 12.5f; typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setTextColor(if (on) Color.WHITE else t.accentDark)
+                background = UiTheme.box(this@UserPointsActivity, if (on) t.accent else UiTheme.cardSoft, 14, Color.WHITE, 1)
+                setPadding(dp(14), dp(8), dp(14), dp(8))
+                setOnClickListener {
+                    selectedCategory = cat
+                    rebuildCategoryChips()
+                    adapter.reload()
+                }
+            }
+            UiTheme.pressable(chip)
+            row.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6) })
         }
     }
 
@@ -137,7 +172,10 @@ class UserPointsActivity : Activity() {
         var items: List<Point> = emptyList()
         fun reload() {
             val q = query.trim().lowercase()
-            items = if (q.isEmpty()) points else points.filter { it.label.lowercase().contains(q) }
+            items = points.filter { p ->
+                (selectedCategory == "ทั้งหมด" || p.category == selectedCategory) &&
+                (q.isEmpty() || p.label.lowercase().contains(q))
+            }
             notifyDataSetChanged()
         }
         override fun getCount() = items.size
@@ -186,7 +224,7 @@ class UserPointsActivity : Activity() {
 
         fun bind(p: Point) {
             id = p.id
-            label.text = p.label
+            label.text = "${p.label}  •  ${p.category}"
             orig.text = "เดิม: ${p.original}"
             binding = true
             input.hint = "พิมพ์ข้อความใหม่..."
