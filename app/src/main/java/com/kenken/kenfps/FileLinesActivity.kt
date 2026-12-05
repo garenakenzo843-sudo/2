@@ -38,13 +38,13 @@ class FileLinesActivity : Activity() {
             setPadding(dp(16), dp(44), dp(16), dp(16))
         }
         root.addView(TextView(this).apply {
-            text = "📄 $fileName"; textSize = 18f; typeface = Typeface.DEFAULT_BOLD
+            text = "$fileName"; textSize = 18f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
             setPadding(0, 0, 0, dp(10))
         })
 
         val search = EditText(this).apply {
-            hint = "🔍 ค้นหา รหัส หรือ ข้อความเดิม"
+            hint = "ค้นหา รหัส หรือ ข้อความเดิม"
             textSize = 13f; setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
             setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT
             background = UiTheme.box(this@FileLinesActivity, Color.parseColor("#F2FFFFFF"), 14, UiTheme.line, 1)
@@ -107,7 +107,23 @@ class FileLinesActivity : Activity() {
             background = UiTheme.box(this@FileLinesActivity, Color.WHITE, 12, UiTheme.line, 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
-        box.addView(label)
+        box.addView(label, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+
+        val existingCats = PointsStore.load(this).map { it.category }.distinct()
+        val category = EditText(this).apply {
+            hint = "หมวดหมู่ เช่น ไอเทม, ปีใหม่, UI ทั่วไป"
+            setText(existing?.category ?: "")
+            setSingleLine()
+            background = UiTheme.box(this@FileLinesActivity, Color.WHITE, 12, UiTheme.line, 1)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        box.addView(category)
+        if (existingCats.isNotEmpty()) {
+            box.addView(TextView(this).apply {
+                text = "หมวดที่เคยใช้: ${existingCats.joinToString(", ")}"
+                textSize = 11f; setTextColor(UiTheme.dim); setPadding(dp(2), dp(4), 0, 0)
+            })
+        }
 
         val builder = AlertDialog.Builder(this)
             .setTitle(if (existing != null) "แก้ไขจุดแก้ไข" else "สร้างจุดแก้ไขใหม่")
@@ -115,9 +131,10 @@ class FileLinesActivity : Activity() {
             .setPositiveButton(if (existing != null) "บันทึก" else "เพิ่มจุดนี้") { _, _ ->
                 val l = label.text.toString().trim()
                 if (l.isNotEmpty()) {
+                    val cat = category.text.toString().trim().ifEmpty { "ทั่วไป" }
                     PointsStore.upsert(this, Point(
                         id = existing?.id ?: PointsStore.newId(),
-                        file = fileName, key = entry.key, label = l, original = entry.value
+                        file = fileName, key = entry.key, label = l, original = entry.value, category = cat
                     ))
                     Toast.makeText(this, "บันทึกจุดแก้ไขแล้ว", Toast.LENGTH_SHORT).show()
                     adapter.reload()
@@ -164,7 +181,7 @@ class FileLinesActivity : Activity() {
             })
             if (existing != null) {
                 row.addView(TextView(this@FileLinesActivity).apply {
-                    text = "✅ ตั้งชื่อแล้ว: ${existing.label}"
+                    text = "${existing.category} - ${existing.label}"
                     textSize = 11.5f; setTextColor(t.accentDark); setPadding(0, dp(4), 0, 0)
                 })
             }
