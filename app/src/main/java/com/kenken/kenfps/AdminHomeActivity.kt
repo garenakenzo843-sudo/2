@@ -58,7 +58,7 @@ class AdminHomeActivity : Activity() {
             setPadding(dp(16), dp(44), dp(16), dp(32))
         }
         col.addView(TextView(this).apply {
-            text = "🛠 แผงแอดมิน"; textSize = 24f; typeface = Typeface.DEFAULT_BOLD
+            text = "แผงแอดมิน"; textSize = 24f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
         })
         col.addView(TextView(this).apply {
@@ -73,10 +73,14 @@ class AdminHomeActivity : Activity() {
             text = "ไฟล์ภาษาที่ถอดรหัสแล้ว"; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(t.accentDark); setPadding(0, 0, 0, dp(8))
         })
+        fileCard.addView(TextView(this).apply {
+            text = "ไฟล์ที่กด \"อัปโหลดต้นฉบับ\" แล้ว จะถูกดึงไปใช้เข้ารหัสให้ผู้ใช้ทั่วไปอัตโนมัติ ไม่ต้องให้ผู้ใช้มีไฟล์เอง"
+            textSize = 11f; setTextColor(UiTheme.dim); setPadding(0, 0, 0, dp(8))
+        })
         val fc = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         filesCol = fc
         fileCard.addView(fc)
-        fileCard.addView(UiTheme.button(this, t, "➕ เพิ่มไฟล์ภาษา", primary = true) {
+        fileCard.addView(UiTheme.button(this, t, "เพิ่มไฟล์ภาษา", primary = true) {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = "*/*"
@@ -99,12 +103,12 @@ class AdminHomeActivity : Activity() {
         }
         statusView = sv
         syncCard.addView(sv)
-        syncCard.addView(UiTheme.button(this, t, "⬇️ ดึงล่าสุดจาก GitHub") { pull() },
+        syncCard.addView(UiTheme.button(this, t, "ดึงล่าสุดจาก GitHub") { pull() },
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        syncCard.addView(UiTheme.button(this, t, "⬆️ อัปโหลดขึ้น GitHub", primary = true) { push() })
+        syncCard.addView(UiTheme.button(this, t, "อัปโหลดขึ้น GitHub", primary = true) { push() })
         col.addView(syncCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
-        col.addView(UiTheme.button(this, t, "👥 ผู้ใช้ทั้งหมด") {
+        col.addView(UiTheme.button(this, t, "ผู้ใช้ทั้งหมด") {
             startActivity(Intent(this, AdminUsersActivity::class.java))
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
@@ -140,24 +144,62 @@ class AdminHomeActivity : Activity() {
             })
         }
         for (f in files) {
-            val row = LinearLayout(this).apply {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 setPadding(dp(10), dp(10), dp(10), dp(10))
                 background = UiTheme.box(this@AdminHomeActivity, UiTheme.cardSoft, 14, Color.WHITE, 1)
             }
-            row.addView(TextView(this).apply {
+            val top = LinearLayout(this)
+            top.addView(TextView(this).apply {
                 text = f.name; textSize = 13f; setTextColor(UiTheme.text)
                 setOnClickListener {
                     startActivity(Intent(this@AdminHomeActivity, FileLinesActivity::class.java)
                         .putExtra("name", f.name).putExtra("uri", f.uri))
                 }
             }, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(TextView(this).apply {
-                text = "🗑"; textSize = 13f; setTextColor(UiTheme.pink)
+            top.addView(TextView(this).apply {
+                text = "ลบ"; textSize = 13f; setTextColor(UiTheme.pink)
                 setPadding(dp(10), 0, 0, 0)
                 setOnClickListener { FileRegistry.remove(this@AdminHomeActivity, f.name); renderFiles() }
             })
-            fc.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
+            card.addView(top)
+            card.addView(TextView(this).apply {
+                text = if (f.sourceSha != null) "อัปโหลดต้นฉบับแล้ว" else "ยังไม่ได้อัปโหลดต้นฉบับขึ้น GitHub"
+                textSize = 11f; setTextColor(if (f.sourceSha != null) t.accentDark else UiTheme.dim)
+                setPadding(0, dp(4), 0, dp(6))
+            })
+            card.addView(UiTheme.button(this, t, if (f.sourceSha != null) "อัปเดตต้นฉบับ" else "อัปโหลดต้นฉบับ") {
+                uploadSource(f.name, f.uri)
+            })
+            fc.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
+    }
+
+    private fun uploadSource(name: String, uriStr: String) {
+        Toast.makeText(this, "กำลังอัปโหลดต้นฉบับ: $name", Toast.LENGTH_SHORT).show()
+        Thread {
+            val text = try {
+                contentResolver.openInputStream(Uri.parse(uriStr))?.bufferedReader(Charsets.UTF_8)?.readText()
+            } catch (e: Exception) { null }
+            if (text == null) {
+                runOnUiThread { Toast.makeText(this, "เปิดไฟล์ไม่ได้ (อาจถูกย้ายหรือลบ)", Toast.LENGTH_LONG).show() }
+                return@Thread
+            }
+            val token = SecureStore.getToken(this)
+            val owner = GitHubConfig.owner(this); val repo = GitHubConfig.repo(this); val branch = GitHubConfig.branch(this)
+            val path = RemoteSourceRepo.sourcePath(name)
+            val existing = GitHubApi.getFile(owner, repo, branch, path, token)
+            val r = GitHubApi.putFile(owner, repo, branch, path, token, text, "update source: $name", existing?.second)
+            runOnUiThread {
+                if (r.ok) {
+                    FileRegistry.setSourceSha(this, name, "uploaded")
+                    renderFiles()
+                    Toast.makeText(this, "อัปโหลดต้นฉบับสำเร็จ", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "อัปโหลดไม่สำเร็จ (รหัส ${r.code})", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     private fun pull() {
