@@ -26,9 +26,9 @@ object UiTheme {
     val line = Color.parseColor("#D3E3FA")
 
     val all = listOf(
-        T("☁ ท้องฟ้า", R.drawable.bg_sky, true, Color.parseColor("#6C9BE8"), Color.parseColor("#3E67B1")),
-        T("⭐ ดาว", R.drawable.bg_stars, false, Color.parseColor("#3FA9E5"), Color.parseColor("#2B7FB8")),
-        T("🌙 พระจันทร์", R.drawable.bg_moon, true, Color.parseColor("#4FA3D6"), Color.parseColor("#2D78A8"))
+        T("ท้องฟ้า", R.drawable.bg_sky, true, Color.parseColor("#6C9BE8"), Color.parseColor("#3E67B1")),
+        T("ดาว", R.drawable.bg_stars, false, Color.parseColor("#3FA9E5"), Color.parseColor("#2B7FB8")),
+        T("พระจันทร์", R.drawable.bg_moon, true, Color.parseColor("#4FA3D6"), Color.parseColor("#2D78A8"))
     )
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("ui", Context.MODE_PRIVATE)
