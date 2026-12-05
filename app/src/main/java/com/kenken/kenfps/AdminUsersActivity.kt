@@ -42,7 +42,7 @@ class AdminUsersActivity : Activity() {
             setPadding(dp(16), dp(44), dp(16), dp(16))
         }
         root.addView(TextView(this).apply {
-            text = "👥 ผู้ใช้ทั้งหมด"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
+            text = "ผู้ใช้ทั้งหมด"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
         })
         val cv = TextView(this).apply {
@@ -53,7 +53,7 @@ class AdminUsersActivity : Activity() {
         root.addView(cv)
 
         val search = EditText(this).apply {
-            hint = "🔍 ค้นหาชื่อผู้ใช้"; textSize = 13f; setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
+            hint = "ค้นหาชื่อผู้ใช้"; textSize = 13f; setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
             setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT
             background = UiTheme.box(this@AdminUsersActivity, Color.parseColor("#F2FFFFFF"), 14, UiTheme.line, 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
@@ -136,7 +136,7 @@ class AdminUsersActivity : Activity() {
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
 
             row.addView(TextView(this@AdminUsersActivity).apply {
-                text = if (u.online) "🟢 ออนไลน์" else "⚪ ออฟไลน์"
+                text = if (u.online) "ออนไลน์" else "ออฟไลน์"
                 textSize = 12f; setTextColor(if (u.online) Color.parseColor("#2E8B57") else UiTheme.dim)
             })
             return row
