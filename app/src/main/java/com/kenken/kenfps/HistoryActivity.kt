@@ -34,7 +34,7 @@ class HistoryActivity : Activity() {
             setPadding(dp(16), dp(44), dp(16), dp(32))
         }
         col.addView(TextView(this).apply {
-            text = "🕑 ประวัติการแก้ไข"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
+            text = "ประวัติการแก้ไข"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE); setShadowLayer(8f, 0f, 2f, t.accentDark)
             setPadding(0, 0, 0, dp(12))
         })
@@ -57,7 +57,7 @@ class HistoryActivity : Activity() {
                 textSize = 13.5f; setTextColor(UiTheme.text); typeface = Typeface.DEFAULT_BOLD
                 setPadding(0, dp(2), 0, dp(10))
             })
-            card.addView(UiTheme.button(this, t, "💾 บันทึกไฟล์", primary = true) {
+            card.addView(UiTheme.button(this, t, "บันทึกไฟล์", primary = true) {
                 val i = Intent(this, FinishFlowActivity::class.java)
                 i.putExtra("fromHistory", true)
                 i.putExtra("entryId", h.id)
@@ -66,8 +66,10 @@ class HistoryActivity : Activity() {
             col.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
 
+        col.setPadding(col.paddingLeft, col.paddingTop, col.paddingRight, BottomNav.heightPx(this) + dp(16))
         frame.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(col) },
             FrameLayout.LayoutParams(-1, -1))
+        BottomNav.attach(this, frame, t, BottomNav.Tab.HISTORY)
         setContentView(frame)
     }
 }
