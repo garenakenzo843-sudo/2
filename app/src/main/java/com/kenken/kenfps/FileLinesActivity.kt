@@ -104,6 +104,7 @@ class FileLinesActivity : Activity() {
             hint = "ชื่อที่ให้ผู้ใช้เห็น (อ่านง่าย)"
             setText(existing?.label ?: "")
             setSingleLine()
+            setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
             background = UiTheme.box(this@FileLinesActivity, Color.WHITE, 12, UiTheme.line, 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
@@ -114,6 +115,7 @@ class FileLinesActivity : Activity() {
             hint = "หมวดหมู่ เช่น ไอเทม, ปีใหม่, UI ทั่วไป"
             setText(existing?.category ?: "")
             setSingleLine()
+            setTextColor(UiTheme.text); setHintTextColor(UiTheme.dim)
             background = UiTheme.box(this@FileLinesActivity, Color.WHITE, 12, UiTheme.line, 1)
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
