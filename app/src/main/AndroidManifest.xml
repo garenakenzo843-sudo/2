@@ -10,7 +10,10 @@
 
     <application android:label="KENFPS"
         android:icon="@drawable/ic_launcher" android:roundIcon="@drawable/ic_launcher"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
@@ -37,5 +40,6 @@
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".AdminUsersActivity" android:exported="false" />
         <activity android:name=".FinishFlowActivity" android:exported="false" />
+        <activity android:name=".CreditsActivity" android:exported="false" />
     </application>
 </manifest>
