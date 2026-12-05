@@ -70,7 +70,7 @@ class PrivilegeCheckActivity : Activity() {
                 ch.background = UiTheme.box(this, if (on) t.accent else UiTheme.cardSoft, 16, Color.WHITE, 2)
             }
         }
-        val labels = arrayOf("🔓 Root", "🔗 Shizuku")
+        val labels = arrayOf("Root", "Shizuku")
         for (i in 0..1) {
             val chip = TextView(this).apply {
                 text = labels[i]; textSize = 15f; typeface = Typeface.DEFAULT_BOLD
@@ -140,11 +140,11 @@ class PrivilegeCheckActivity : Activity() {
             val st = Privileged.check(this)
             val mode = Privileged.mode(this)
             val ready = if (mode == Privileged.SHIZUKU) st.shizuku == 3 else st.root
-            val txt = (if (ready) "✅ เชื่อมต่อแล้ว: ${Privileged.modeName(mode)}"
-                       else "⚠️ ยังไม่เชื่อมต่อ (โหมดที่เลือก: ${Privileged.modeName(mode)})") +
-                "\nRoot: " + (if (st.root) "พร้อมใช้ ✅" else "ไม่พบหรือไม่ได้อนุญาต ❌") +
+            val txt = (if (ready) "เชื่อมต่อแล้ว: ${Privileged.modeName(mode)}"
+                       else "ยังไม่เชื่อมต่อ (โหมดที่เลือก: ${Privileged.modeName(mode)})") +
+                "\nRoot: " + (if (st.root) "พร้อมใช้" else "ไม่พบหรือไม่ได้อนุญาต") +
                 "\nShizuku: " + when (st.shizuku) {
-                    0 -> "ไม่ได้ติดตั้ง"; 1 -> "ยังไม่ได้เปิดใช้งาน"; 2 -> "ทำงานอยู่ แต่ยังไม่ได้ให้สิทธิ์"; else -> "พร้อมใช้ ✅"
+                    0 -> "ไม่ได้ติดตั้ง"; 1 -> "ยังไม่ได้เปิดใช้งาน"; 2 -> "ทำงานอยู่ แต่ยังไม่ได้ให้สิทธิ์"; else -> "พร้อมใช้"
                 }
             runOnUiThread {
                 sv.text = txt
