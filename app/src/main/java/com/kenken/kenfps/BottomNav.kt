@@ -32,31 +32,34 @@ object BottomNav {
                 cornerRadii = floatArrayOf(dp(20).toFloat(), dp(20).toFloat(), dp(20).toFloat(), dp(20).toFloat(), 0f, 0f, 0f, 0f)
                 setStroke(dp(2), Color.WHITE)
             }
-            setPadding(dp(4), dp(8), dp(4), dp(10))
+            setPadding(dp(6), dp(16), dp(6), dp(20))
         }
         for (item in items) {
             val on = item.tab == active
             val col = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                setPadding(0, dp(6), 0, dp(6))
                 setOnClickListener {
                     if (!on) {
                         val i = Intent(activity, item.cls)
                         i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                         activity.startActivity(i)
                         activity.finish()
+                        // ครอสเฟดแทนการสไลด์หน้าแบบปกติ ให้รู้สึกลื่นไหลขึ้นตอนสลับแท็บ
+                        activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                     }
                 }
             }
             UiTheme.pressable(col)
             if (item.icon.isNotEmpty()) {
                 col.addView(TextView(activity).apply {
-                    text = item.icon; textSize = 20f; gravity = Gravity.CENTER
+                    text = item.icon; textSize = 24f; gravity = Gravity.CENTER
                     alpha = if (on) 1f else 0.55f
                 })
             }
             col.addView(TextView(activity).apply {
-                text = item.label; textSize = 10.5f; gravity = Gravity.CENTER
+                text = item.label; textSize = 14f; gravity = Gravity.CENTER
                 typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setTextColor(if (on) t.accentDark else UiTheme.dim)
             })
@@ -66,5 +69,5 @@ object BottomNav {
     }
 
     /** ความสูงโดยประมาณของแถบ ใช้กันเนื้อหาข้างบนไม่ให้โดนบัง */
-    fun heightPx(activity: Activity) = UiTheme.dp(activity, 64)
+    fun heightPx(activity: Activity) = UiTheme.dp(activity, 92)
 }
