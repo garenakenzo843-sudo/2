@@ -24,6 +24,7 @@ class ProfileActivity : Activity() {
     private fun dp(v: Int) = UiTheme.dp(this, v)
     private var photoBase64: String? = null
     private var preview: ImageView? = null
+    private var nameField: EditText? = null
     private val PICK_IMAGE_REQUEST = 701
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -84,6 +85,7 @@ class ProfileActivity : Activity() {
             background = UiTheme.box(this@ProfileActivity, Color.parseColor("#F2FFFFFF"), 14, UiTheme.line, 1)
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }
+        nameField = name
         card.addView(name, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
         card.addView(UiTheme.button(this, t, "บันทึก", primary = true) {
@@ -102,5 +104,15 @@ class ProfileActivity : Activity() {
             FrameLayout.LayoutParams(-1, -1))
         BottomNav.attach(this, frame, t, BottomNav.Tab.PROFILE)
         setContentView(frame)
+
+        // โหลดโปรไฟล์ที่เคยบันทึกไว้มาแสดง (ชื่อ + รูป) แทนที่จะโชว์เป็นค่าว่างทุกครั้งที่เปิดหน้านี้
+        AuthRepo.getMyProfile(Session.username(this)) { displayName, savedPhoto ->
+            runOnUiThread {
+                if (photoBase64 == null) {
+                    nameField?.setText(displayName)
+                    if (savedPhoto != null) preview?.setImageBitmap(ImageUtil.decode(savedPhoto))
+                }
+            }
+        }
     }
 }
