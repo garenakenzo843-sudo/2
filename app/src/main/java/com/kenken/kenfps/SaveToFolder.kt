@@ -21,6 +21,6 @@ object SaveToFolder {
                 dir.createFile("application/octet-stream", name)
             }
             true
-        } catch (e: Exception) { false }
+        } catch (e: Throwable) { false }
     }
 }
