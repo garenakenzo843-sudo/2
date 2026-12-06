@@ -38,6 +38,6 @@ object ZstdCodec {
                 for (i in 0..3) { lenBytes[i] = (n and 0xFF).toByte(); n = n ushr 8 }
                 CUSTOM_MAGIC + lenBytes + compressed
             }
-        } catch (e: Exception) { data }
+        } catch (e: Throwable) { data }
     }
 }
