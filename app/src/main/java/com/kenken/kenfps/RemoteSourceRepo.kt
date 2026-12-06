@@ -28,10 +28,10 @@ object RemoteSourceRepo {
             conn.connectTimeout = 15000; conn.readTimeout = 20000
             if (conn.responseCode in 200..299) {
                 val bytes = conn.inputStream.readBytes()
-                try { cacheFile(c, fileName).writeBytes(bytes) } catch (e: Exception) { }
+                try { cacheFile(c, fileName).writeBytes(bytes) } catch (e: Throwable) { }
                 return bytes
             }
-        } catch (e: Exception) { }
+        } catch (e: Throwable) { }
         val f = cacheFile(c, fileName)
         return if (f.exists()) f.readBytes() else null
     }
