@@ -84,7 +84,8 @@ class FinishFlowActivity : Activity() {
     private fun processNextFile() {
         if (pendingFiles.isEmpty()) {
             if (encodedBytes.isEmpty()) {
-                Toast.makeText(this, "ไม่สามารถเข้ารหัสไฟล์ใดได้เลย (ไฟล์ต้นฉบับยังไม่ถูกอัปโหลดจากแอดมิน)", Toast.LENGTH_LONG).show()
+                val reason = lastError ?: "ไฟล์ต้นฉบับยังไม่ถูกอัปโหลดจากแอดมิน"
+                Toast.makeText(this, "ไม่สามารถเข้ารหัสไฟล์ใดได้เลย: $reason", Toast.LENGTH_LONG).show()
                 finish(); return
             }
             val note = if (failedFiles.isNotEmpty())
@@ -157,6 +158,10 @@ class FinishFlowActivity : Activity() {
                 text = LineParser.replaceValue(text, p.key, newVal)
             }
             val encoded = ZstdCodec.process(this, text.toByteArray(Charsets.UTF_8))
+            if (ZstdCodec.lastError != null) {
+                lastError = "เข้ารหัสไม่สำเร็จ: ${ZstdCodec.lastError}"
+                return false
+            }
             encodedBytes[name] = encoded
             true
         } catch (e: Throwable) {
