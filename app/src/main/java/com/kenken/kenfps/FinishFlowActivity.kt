@@ -29,6 +29,7 @@ class FinishFlowActivity : Activity() {
 
     // สำหรับโหมดบันทึกซ้ำจากประวัติ (มีไบต์ที่เข้ารหัสไว้แล้ว ไม่ต้องเข้ารหัสซ้ำ)
     private var fromHistory = false
+    private var lastError: String? = null
 
     private val PICK_TREE = 900
 
@@ -87,7 +88,7 @@ class FinishFlowActivity : Activity() {
                 finish(); return
             }
             val note = if (failedFiles.isNotEmpty())
-                " (ข้าม: ${failedFiles.joinToString(", ")} เพราะยังไม่มีไฟล์ต้นฉบับ)" else ""
+                " (ข้าม: ${failedFiles.joinToString(", ")}${if (lastError != null) " - $lastError" else " เพราะยังไม่มีไฟล์ต้นฉบับ"})" else ""
             statusView?.text = "เข้ารหัสครบแล้ว ${encodedBytes.size} ไฟล์$note กำลังเลือกโฟลเดอร์ปลายทาง"
             pickTree()
             return
@@ -95,8 +96,13 @@ class FinishFlowActivity : Activity() {
         val name = pendingFiles.removeAt(0)
         statusView?.text = "กำลังดึงไฟล์ต้นฉบับ: $name"
         Thread {
-            val src = RemoteSourceRepo.get(this, name)
-            val ok = if (src != null) encodeFile(name, src) else false
+            var ok = false
+            try {
+                val src = RemoteSourceRepo.get(this, name)
+                ok = if (src != null) encodeFile(name, src) else false
+            } catch (e: Throwable) {
+                lastError = e.message ?: e.toString()
+            }
             runOnUiThread {
                 if (!ok) failedFiles.add(name)
                 processNextFile()
@@ -120,7 +126,11 @@ class FinishFlowActivity : Activity() {
             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (e: Exception) {}
         statusView?.text = "กำลังบันทึกลงโฟลเดอร์..."
         Thread {
-            val ok = SaveToFolder.write(this, tree, encodedBytes)
+            var ok = false
+            var err: String? = null
+            try {
+                ok = SaveToFolder.write(this, tree, encodedBytes)
+            } catch (e: Throwable) { err = e.message ?: e.toString() }
             runOnUiThread {
                 if (ok) {
                     if (!fromHistory) {
@@ -129,7 +139,7 @@ class FinishFlowActivity : Activity() {
                     }
                     Toast.makeText(this, "บันทึกสำเร็จ (${encodedBytes.size} ไฟล์ + ไฟล์เครดิต)", Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(this, "บันทึกไม่สำเร็จ", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "บันทึกไม่สำเร็จ" + (if (err != null) ": $err" else ""), Toast.LENGTH_LONG).show()
                 }
                 finish()
             }
@@ -149,6 +159,9 @@ class FinishFlowActivity : Activity() {
             val encoded = ZstdCodec.process(this, text.toByteArray(Charsets.UTF_8))
             encodedBytes[name] = encoded
             true
-        } catch (e: Exception) { false }
+        } catch (e: Throwable) {
+            lastError = e.message ?: e.toString()
+            false
+        }
     }
 }
